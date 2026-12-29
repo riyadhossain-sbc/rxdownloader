@@ -171,10 +171,6 @@ body{font-size:16px}
 /* Stacked layout on phones: keep the link box at its full 60px height */
 @media(max-width:520px){.url-row .url-input{flex:0 0 60px;width:100%}}
 
-/* Arabic (Hijri) date, written in Bangla */
-.hijri-date{width:fit-content;display:flex;align-items:center;gap:8px;margin:0 auto 14px;padding:7px 15px;border:1px solid var(--line);border-radius:30px;font-size:14px;color:var(--text)}
-.hijri-date svg{color:var(--blue)}
-
 /* The scrolling sidebar clips large shadows into grey bands, so cards there use none. */
 .faq-side .faq-aside,.faq-side .side-card{box-shadow:none}
 .crash{min-height:100vh;display:grid;place-content:center;gap:16px;text-align:center;padding:20px}

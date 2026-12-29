@@ -57,7 +57,7 @@ export async function analyze(url: string, signal?: AbortSignal): Promise<Media>
   await validateUrl(url);
   const direct = await analyzeDirect(url);
   if (direct) return direct;
-  const info = JSON.parse(await run(['-J', '--', url], { timeoutMs: 60_000, signal }));
+  const info = JSON.parse(await run(['-J', '--', url], { timeoutMs: Number(process.env.ANALYZE_TIMEOUT_MS || 150_000), signal }));
   if (info._type === 'playlist') throw new AppError('playlist', 'Playlists are not supported. Paste a single video link.', 415);
   if (info.is_live) throw new AppError('live', 'Live streams cannot be downloaded until they end.', 422);
   const options = toOptions(info);

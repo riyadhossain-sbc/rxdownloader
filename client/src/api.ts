@@ -28,6 +28,7 @@ const errors: Record<string, [string, string, string]> = {
   expired: ['This download expired. Please start again.', 'ডাউনলোডের সময় শেষ। আবার শুরু করুন।', 'डाउनलोड की अवधि खत्म हुई। फिर शुरू करें।'],
   network: ['Cannot reach the server. Check your connection.', 'সার্ভারে সংযোগ হচ্ছে না। ইন্টারনেট যাচাই করুন।', 'सर्वर से संपर्क नहीं हो रहा।'],
   folder: ['Could not save to that folder. Choose it again or use the default.', 'ওই ফোল্ডারে সেভ করা যায়নি। আবার বাছুন অথবা ডিফল্ট ব্যবহার করুন।', 'उस फ़ोल्डर में सहेजा नहीं जा सका। फिर चुनें या डिफ़ॉल्ट उपयोग करें।'],
+  timeout: ['The server took too long. Please try again.', 'সার্ভার বেশি সময় নিচ্ছে। আবার চেষ্টা করুন।', 'सर्वर को बहुत समय लग रहा है। फिर प्रयास करें।'],
   failed: ['Download failed. Check the link and try again.', 'ডাউনলোড ব্যর্থ হয়েছে। লিংক যাচাই করে আবার চেষ্টা করুন।', 'डाउनलोड विफल। लिंक जाँचकर फिर प्रयास करें।']
 };
 export const errorText = (lang: Lang, code: string) => (errors[code] || errors.failed)[['en', 'bn', 'hi'].indexOf(lang)];

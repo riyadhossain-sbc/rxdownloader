@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, ApiError, errorText, type MediaInfo } from './api';
 import { faq } from './faq';
+import { cleanLink } from './link';
 import { store, stored } from './storage';
-import { HijriDate } from './HijriDate';
 import { SidePanel, type Saved } from './SidePanel';
 import { DownloadPanel } from './DownloadPanel';
 import { ArrowDownToLine, ArrowUpRight, Check, CircleHelp, Download, FileVideo2, Link2, LoaderCircle, LockKeyhole, Moon, ShieldCheck, Sparkles, Sun, Zap, PartyPopper } from 'lucide-react';
@@ -43,7 +43,8 @@ function App() {
   async function analyze() {
     const current = ++request.current;
     setError(''); setInfo(null);
-    const link = url.trim();
+    const link = cleanLink(url);
+    if (link !== url) setUrl(link);
     if (!link) { setError('errorEmpty'); return; }
     setLoading(true);
     try {
@@ -70,14 +71,13 @@ function App() {
     </header>
     <main className="wrap">
       <section className="hero">
-        <HijriDate/>
         <div className="eyebrow"><Sparkles size={14}/>{t.badge}</div>
         <h1>{t.hero1}<br/><span>{t.hero2}</span></h1><p className="hero-copy">{t.intro}</p>
         <div className="trust-row"><span><ShieldCheck size={15}/>{t.noAccount}</span><span><Link2 size={15}/>{t.direct}</span><span><Zap size={15}/>{t.control}</span></div>
       </section>
       <section className="downloader-card" id="downloader">
         <div className="card-top"><div><div className="section-kicker">RX / DOWNLOAD STUDIO</div><h2>{t.title}</h2><p>{t.subtitle}</p></div><div className="card-icon"><Download size={21}/></div></div>
-        <div className="url-row"><div className="url-input"><Link2 size={19}/><input id="media-url" value={url} onChange={e=>updateUrl(e.target.value)} onPaste={e=>{const pasted=e.clipboardData.getData('text').trim(); if(/^https?:\/\//i.test(pasted)) updateUrl(pasted);}} onKeyDown={e=>e.key==='Enter'&&analyze()} placeholder={placeholderExamples[placeholderIndex]} aria-label="Media URL"/>{url&&<button className="clear-btn" onClick={()=>updateUrl('')} aria-label="Clear URL">×</button>}</div><button className="magnetic-btn" onClick={analyze} disabled={loading}>{loading?<LoaderCircle className="spin" size={18}/>:<><Sparkles size={17}/>{t.analyze}</>}</button></div>
+        <div className="url-row"><div className="url-input"><Link2 size={19}/><input id="media-url" onPaste={e=>{const text=e.clipboardData.getData('text'); if(/https?:\/\//i.test(text)){e.preventDefault();updateUrl(cleanLink(text));}}} value={url} onChange={e=>updateUrl(e.target.value)} onKeyDown={e=>e.key==='Enter'&&analyze()} placeholder={placeholderExamples[placeholderIndex]} aria-label="Media URL"/>{url&&<button className="clear-btn" onClick={()=>updateUrl('')} aria-label="Clear URL">×</button>}</div><button className="magnetic-btn" onClick={analyze} disabled={loading}>{loading?<LoaderCircle className="spin" size={18}/>:<><Sparkles size={17}/>{t.analyze}</>}</button></div>
         <div className="input-hint"><span className={`detect-dot ${detected?'active':''}`}/>{detected?t.detected+' · '+t.ready:t.hint}</div>
         {error&&<div className="error-box" role="alert">{errorText(lang, error)}</div>}
         {loading&&<div className="scan-panel"><i/><i/><i/></div>}
