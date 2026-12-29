@@ -20,6 +20,8 @@ async function get(url) {
   return Buffer.from(await res.arrayBuffer());
 }
 
+if (process.env.YTDLP_PATH) process.exit(0); // an engine is already provided
+
 try {
   if (!asset) throw new Error(`Unsupported platform ${process.platform}-${process.arch}`);
   console.log(`Downloading ${asset} ...`);

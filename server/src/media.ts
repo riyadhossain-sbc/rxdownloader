@@ -53,9 +53,23 @@ export function toOptions(info: { formats?: Format[] } & Format): Option[] {
   return options;
 }
 
+// The same link asked again within 10 minutes is answered instantly.
+const cache = new Map<string, { at: number; media: Media }>();
+// These are never direct files, so do not spend time checking.
+const platforms = /(^|\.)(youtube\.com|youtu\.be|facebook\.com|fb\.watch|instagram\.com|tiktok\.com|vimeo\.com|x\.com|twitter\.com|dailymotion\.com|soundcloud\.com)$/i;
+
 export async function analyze(url: string, signal?: AbortSignal): Promise<Media> {
-  await validateUrl(url);
-  const direct = await analyzeDirect(url);
+  const hit = cache.get(url);
+  if (hit && Date.now() - hit.at < 10 * 60_000) return hit.media;
+  const media = await inspect(url, signal);
+  cache.set(url, { at: Date.now(), media });
+  if (cache.size > 200) cache.delete(cache.keys().next().value!);
+  return media;
+}
+
+async function inspect(url: string, signal?: AbortSignal): Promise<Media> {
+  const parsed = await validateUrl(url);
+  const direct = platforms.test(parsed.hostname) ? null : await analyzeDirect(url);
   if (direct) return direct;
   const info = JSON.parse(await run(['-J', '--', url], { timeoutMs: Number(process.env.ANALYZE_TIMEOUT_MS || 150_000), signal }));
   if (info._type === 'playlist') throw new AppError('playlist', 'Playlists are not supported. Paste a single video link.', 415);

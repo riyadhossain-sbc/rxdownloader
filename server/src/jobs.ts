@@ -116,7 +116,7 @@ async function platform(job: Job, url: string, option: string) {
   const number = (v: string) => Number.isFinite(Number(v)) ? Number(v) : null;
   try {
     await run([
-      ...formatArgs(option), '--ffmpeg-location', ffmpegPath, '--max-filesize', String(MAX_BYTES),
+      ...formatArgs(option), '--ffmpeg-location', ffmpegPath, '--max-filesize', String(MAX_BYTES), '--concurrent-fragments', '4',
       '--print', 'before_dl:RXF|%(format_id)s', '--newline', '--progress', '--progress-delta', '0.4',
       '--progress-template', 'download:RXP|%(progress.downloaded_bytes)s|%(progress.total_bytes,progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s',
       '--progress-template', 'postprocess:RXM',

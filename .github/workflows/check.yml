@@ -17,3 +17,15 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm audit --audit-level=high
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t rx .
+      - name: Start the container and check the engine
+        run: |
+          docker run -d --name rx -p 4000:4000 rx
+          sleep 15
+          docker logs rx
+          curl -fsS http://127.0.0.1:4000/api/health | tee health.json
+          grep -q '"engine":true' health.json && grep -q '"ffmpeg":true' health.json
