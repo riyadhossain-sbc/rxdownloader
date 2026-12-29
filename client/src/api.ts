@@ -1,6 +1,6 @@
 export type Lang = 'en' | 'bn' | 'hi';
 export type Option = { id: string; kind: 'video' | 'audio'; label: string; size: number | null };
-export type MediaInfo = { source: 'direct' | 'platform'; title: string; site: string; thumbnail: string | null; duration: number | null; url: string; options: Option[] };
+export type MediaInfo = { source: 'direct' | 'platform'; title: string; site: string; thumbnail: string | null; duration: number | null; url: string; options: Option[]; links?: { label: string; url: string }[] };
 
 export class ApiError extends Error {
   constructor(public code: string, public detail = '') { super(code); }

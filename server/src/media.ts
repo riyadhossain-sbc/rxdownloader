@@ -5,7 +5,8 @@ import { AppError, safeFetch, validateUrl } from './net.js';
 export const MAX_BYTES = Number(process.env.MAX_DOWNLOAD_BYTES || 2 * 1024 * 1024 * 1024);
 
 export type Option = { id: string; kind: 'video' | 'audio'; label: string; size: number | null };
-export type Media = { source: 'direct' | 'platform'; title: string; site: string; thumbnail: string | null; duration: number | null; url: string; options: Option[] };
+export type Media = { source: 'direct' | 'platform'; title: string; site: string; thumbnail: string | null; duration: number | null; url: string; options: Option[]; links?: Link[] };
+export type Link = { label: string; url: string };
 
 export const isMediaType = (type: string) => /^(video\/|audio\/)/i.test(type) || type === 'application/octet-stream';
 
@@ -34,7 +35,7 @@ async function analyzeDirect(url: string): Promise<Media | null> {
   }
 }
 
-type Format = { height?: number; width?: number; vcodec?: string; acodec?: string; filesize?: number; filesize_approx?: number };
+type Format = { url?: string; protocol?: string; format_id?: string; height?: number; width?: number; vcodec?: string; acodec?: string; filesize?: number; filesize_approx?: number };
 
 export function toOptions(info: { formats?: Format[] } & Format): Option[] {
   const formats = info.formats?.length ? info.formats : [info];
@@ -51,6 +52,20 @@ export function toOptions(info: { formats?: Format[] } & Format): Option[] {
   if (!options.length && formats.some(f => f.vcodec !== 'none')) options.push({ id: 'best', kind: 'video', label: 'Best', size: null });
   if (formats.some(f => f.acodec !== 'none')) options.push({ id: 'mp3', kind: 'audio', label: 'MP3', size: null });
   return options;
+}
+
+// Single files with picture and sound that the browser can fetch from the source itself.
+// YouTube ties its links to the server's address and TikTok needs cookies, so both are left out.
+export function directLinks(info: { formats?: Format[]; extractor_key?: string } & Format): Link[] {
+  if (/youtube|tiktok/i.test(info.extractor_key || '')) return [];
+  const links = new Map<string, string>();
+  for (const f of info.formats?.length ? info.formats : [info]) {
+    if (!f.url?.startsWith('https://') || f.protocol !== 'https' || f.vcodec === 'none' || f.acodec === 'none') continue;
+    const short = f.height ? Math.min(f.height, f.width || f.height) : 0;
+    links.set(short ? `${short}p` : (f.format_id || 'video').toUpperCase().slice(0, 12), f.url);
+  }
+  // yt-dlp lists formats from worst to best.
+  return [...links].reverse().slice(0, 4).map(([label, url]) => ({ label, url }));
 }
 
 // The same link asked again within 10 minutes is answered instantly.
@@ -77,5 +92,5 @@ async function inspect(url: string, signal?: AbortSignal): Promise<Media> {
   const options = toOptions(info);
   if (!options.length) throw new AppError('unsupported', 'No downloadable video or audio was found.', 415);
   const thumbnail = typeof info.thumbnail === 'string' && info.thumbnail.startsWith('https://') ? info.thumbnail : null;
-  return { source: 'platform', title: String(info.title || 'video'), site: String(info.extractor_key || ''), thumbnail, duration: Number(info.duration) || null, url, options };
+  return { source: 'platform', title: String(info.title || 'video'), site: String(info.extractor_key || ''), thumbnail, duration: Number(info.duration) || null, url, options, links: directLinks(info) };
 }

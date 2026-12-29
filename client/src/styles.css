@@ -177,3 +177,8 @@ body{font-size:16px}
 .crash button{padding:12px 20px;border:0;border-radius:11px;background:#1764df;color:#fff;cursor:pointer}
 
 .error-detail{display:block;margin-top:6px;font-size:12px;opacity:.85;overflow-wrap:anywhere}
+
+.direct-links{display:grid;gap:8px;margin:12px 0}
+.direct-links>div{display:flex;flex-wrap:wrap;gap:8px}
+.direct-links a{text-decoration:none}
+.direct-links p{margin:0;opacity:.7;font-size:.85rem}
