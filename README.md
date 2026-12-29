@@ -4,7 +4,7 @@ React + Vite frontend and Express API. Downloads public videos and audio from Yo
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/riyadhossain-sbc/rxdownloader)
 
-Requirements
+## Requirements
 - Node.js **22 or newer**
 - Internet access during `npm install` (it downloads yt-dlp and ffmpeg)
 
