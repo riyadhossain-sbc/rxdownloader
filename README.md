@@ -2,7 +2,9 @@
 
 React + Vite frontend and Express API. Downloads public videos and audio from YouTube, Facebook and many other sites (through [yt-dlp](https://github.com/yt-dlp/yt-dlp)), plus direct media-file links.
 
-## Requirements
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/riyadhossain-sbc/rxdownloader)
+
+Requirements
 - Node.js **22 or newer**
 - Internet access during `npm install` (it downloads yt-dlp and ffmpeg)
 

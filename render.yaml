@@ -1,0 +1,14 @@
+# Render Blueprint: one-click deploy settings
+services:
+  - type: web
+    name: rxdownloader
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      # Kept low for the small free server
+      - key: MAX_ACTIVE_DOWNLOADS
+        value: "2"
+      - key: MAX_DOWNLOAD_BYTES
+        value: "524288000"
