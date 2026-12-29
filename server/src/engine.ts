@@ -26,14 +26,17 @@ function killTree(child: ChildProcess) {
   else try { process.kill(-child.pid, 'SIGKILL'); } catch { child.kill('SIGKILL'); }
 }
 
-function friendly(stderr: string) {
+// The engine's own reason, shown under the error. Server file paths are removed.
+const reason = (line: string) => line.replace(/^ERROR:\s*/, '').replace(/(^|[\s'"])(\/[\w.-]+){2,}\/?/g, '$1…').slice(0, 220);
+
+function friendly(stderr: string, exit: string) {
   const line = stderr.split('\n').filter(l => l.startsWith('ERROR')).pop() || stderr.trim().split('\n').pop() || '';
   if (/unsupported url|no suitable extractor/i.test(line)) return new AppError('unsupported', 'This website or link is not supported.', 415);
   if (/drm/i.test(line)) return new AppError('drm', 'This video is DRM protected and cannot be downloaded.', 422);
   if (/not a bot|rate.?limit|429|403|captcha/i.test(line)) return new AppError('blocked', 'The website is temporarily blocking this server. Try again later.', 429);
   if (/private|log ?in|sign in|cookies|members.only|registered users|age/i.test(line)) return new AppError('private', 'This video is private or needs a login. Only public videos work.', 422);
   if (line) console.error('[yt-dlp]', line);
-  return new AppError('failed', 'Could not get this video. Check the link, or update the engine with "npm run update-engine".', 422);
+  return new AppError('failed', 'Could not get this video. Check the link, or update the engine with "npm run update-engine".', 422, reason(line) || `Engine stopped (${exit}). The server may be out of memory.`);
 }
 
 export function run(args: string[], opts: { signal?: AbortSignal; timeoutMs: number; onLine?: (line: string) => void }) {
@@ -55,10 +58,10 @@ export function run(args: string[], opts: { signal?: AbortSignal; timeoutMs: num
     child.stderr.setEncoding('utf8').on('data', (d: string) => { err = (err + d).slice(-8000); });
     const cleanup = () => { clearTimeout(timer); opts.signal?.removeEventListener('abort', stop); };
     child.on('error', () => { cleanup(); reject(new AppError('engine', 'Download engine is not installed. Run "npm run update-engine".', 503)); });
-    child.on('close', code => {
+    child.on('close', (code, signal) => {
       cleanup();
       if (code === 0) return resolve(out);
-      reject(timedOut ? new AppError('timeout', 'The server took too long. Please try again.', 504) : friendly(err));
+      reject(timedOut ? new AppError('timeout', 'The server took too long. Please try again.', 504) : friendly(err, signal || `exit ${code}`));
     });
   });
 }

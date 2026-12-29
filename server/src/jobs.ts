@@ -19,7 +19,7 @@ const MAX_QUEUE = Number(process.env.MAX_QUEUE || 50);
 export type Job = {
   id: string; status: 'working' | 'ready' | 'error'; phase: 'queued' | 'starting' | 'downloading' | 'processing';
   percent: number | null; speed: number | null; eta: number | null; size: number | null;
-  filename: string; owner: string; file?: string; error?: { code: string; message: string };
+  filename: string; owner: string; file?: string; error?: { code: string; message: string; detail?: string };
   dir: string; abort: AbortController; timer?: NodeJS.Timeout; touched: number;
 };
 export const jobs = new Map<string, Job>();
@@ -67,7 +67,7 @@ async function execute(job: Job, url: string, option: string) {
     .then(() => { job.status = 'ready'; job.percent = 100; })
     .catch(async e => {
       job.status = 'error';
-      job.error = e instanceof AppError ? { code: e.code, message: e.message } : { code: 'failed', message: 'Download failed. Please try again.' };
+      job.error = e instanceof AppError ? { code: e.code, message: e.message, detail: e.detail } : { code: 'failed', message: 'Download failed. Please try again.' };
       await rm(job.dir, { recursive: true, force: true }).catch(() => {});
     })
     .finally(() => {

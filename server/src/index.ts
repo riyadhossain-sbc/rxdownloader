@@ -38,7 +38,7 @@ const jobSchema = z.object({ url: urlSchema, option: z.string().regex(/^(origina
 
 const fail = (res: Response, e: unknown) => {
   if (e instanceof z.ZodError) return res.status(400).json({ code: 'invalid', error: 'Please provide a valid video link.' });
-  if (e instanceof AppError) return res.status(e.status).json({ code: e.code, error: e.message });
+  if (e instanceof AppError) return res.status(e.status).json({ code: e.code, error: e.message, detail: e.detail });
   console.error(e);
   return res.status(500).json({ code: 'failed', error: 'Something went wrong. Please try again.' });
 };

@@ -3,13 +3,13 @@ export type Option = { id: string; kind: 'video' | 'audio'; label: string; size:
 export type MediaInfo = { source: 'direct' | 'platform'; title: string; site: string; thumbnail: string | null; duration: number | null; url: string; options: Option[] };
 
 export class ApiError extends Error {
-  constructor(public code: string) { super(code); }
+  constructor(public code: string, public detail = '') { super(code); }
 }
 
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, init).catch(e => { if (e?.name === 'AbortError') throw e; throw new ApiError('network'); });
   const data = await res.json().catch(() => null);
-  if (!res.ok || !data) throw new ApiError(data?.code || 'network');
+  if (!res.ok || !data) throw new ApiError(data?.code || 'network', data?.detail);
   return data as T;
 }
 

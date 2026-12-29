@@ -13,7 +13,7 @@ const privateV4 = (ip: string) => {
 const privateV6 = (ip: string) => !/^[23]/.test(ip.toLowerCase()) || ip.startsWith('2002:'); // 6to4 can wrap private IPv4
 
 export class AppError extends Error {
-  constructor(public code: string, message: string, public status = 400) { super(message); }
+  constructor(public code: string, message: string, public status = 400, public detail?: string) { super(message); }
 }
 
 const isPrivate = (r: LookupAddress) => r.family === 4 ? privateV4(r.address) : privateV6(r.address);

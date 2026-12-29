@@ -175,3 +175,5 @@ body{font-size:16px}
 .faq-side .faq-aside,.faq-side .side-card{box-shadow:none}
 .crash{min-height:100vh;display:grid;place-content:center;gap:16px;text-align:center;padding:20px}
 .crash button{padding:12px 20px;border:0;border-radius:11px;background:#1764df;color:#fff;cursor:pointer}
+
+.error-detail{display:block;margin-top:6px;font-size:12px;opacity:.85;overflow-wrap:anywhere}

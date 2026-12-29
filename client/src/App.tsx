@@ -40,9 +40,10 @@ function App() {
     document.getElementById('media-url')?.focus({ preventScroll: true });
   }
   const request = useRef(0);
+  const [detail, setDetail] = useState('');
   async function analyze() {
     const current = ++request.current;
-    setError(''); setInfo(null);
+    setError(''); setInfo(null); setDetail('');
     const link = cleanLink(url);
     if (link !== url) setUrl(link);
     if (!link) { setError('errorEmpty'); return; }
@@ -50,7 +51,7 @@ function App() {
     try {
       const data = await api<MediaInfo>('/api/analyze', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url:link}) });
       if (current === request.current) setInfo(data);
-    } catch(e) { if (current === request.current) setError(e instanceof ApiError ? e.code : 'network'); }
+    } catch(e) { if (current === request.current) { setError(e instanceof ApiError ? e.code : 'network'); setDetail(e instanceof ApiError ? e.detail : ''); } }
     finally { if (current === request.current) setLoading(false); }
   }
   const downloadLabel = lang==='bn'?'ডাউনলোড':lang==='hi'?'डाउनलोड':'Download';
@@ -79,7 +80,7 @@ function App() {
         <div className="card-top"><div><div className="section-kicker">RX / DOWNLOAD STUDIO</div><h2>{t.title}</h2><p>{t.subtitle}</p></div><div className="card-icon"><Download size={21}/></div></div>
         <div className="url-row"><div className="url-input"><Link2 size={19}/><input id="media-url" onPaste={e=>{const text=e.clipboardData.getData('text'); if(/https?:\/\//i.test(text)){e.preventDefault();updateUrl(cleanLink(text));}}} value={url} onChange={e=>updateUrl(e.target.value)} onKeyDown={e=>e.key==='Enter'&&analyze()} placeholder={placeholderExamples[placeholderIndex]} aria-label="Media URL"/>{url&&<button className="clear-btn" onClick={()=>updateUrl('')} aria-label="Clear URL">×</button>}</div><button className="magnetic-btn" onClick={analyze} disabled={loading}>{loading?<LoaderCircle className="spin" size={18}/>:<><Sparkles size={17}/>{t.analyze}</>}</button></div>
         <div className="input-hint"><span className={`detect-dot ${detected?'active':''}`}/>{detected?t.detected+' · '+t.ready:t.hint}</div>
-        {error&&<div className="error-box" role="alert">{errorText(lang, error)}</div>}
+        {error&&<div className="error-box" role="alert">{errorText(lang, error)}{detail&&<small className="error-detail">{detail}</small>}</div>}
         {loading&&<div className="scan-panel"><i/><i/><i/></div>}
         {info&&<DownloadPanel key={info.url} info={info} lang={lang} onSaved={remember}/>}
         <div className="privacy-note"><ShieldCheck size={15}/>{t.secure}</div>
