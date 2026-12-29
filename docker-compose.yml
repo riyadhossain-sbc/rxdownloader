@@ -1,0 +1,28 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      MAX_DOWNLOAD_BYTES: 1073741824
+      MAX_ACTIVE_DOWNLOADS: 3
+      MAX_STORED_DOWNLOADS: 10
+      MAX_QUEUE: 50
+      XDG_CACHE_HOME: /tmp/cache
+    # Hardening: read-only system, no extra privileges, bounded resources.
+    read_only: true
+    volumes: [ 'downloads:/tmp' ]
+    cap_drop: [ ALL ]
+    security_opt: [ 'no-new-privileges:true' ]
+    mem_limit: 1500m
+    pids_limit: 256
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:?Set DOMAIN in the .env file} --to app:4000
+    ports: [ '80:80', '443:443' ]
+    volumes: [ 'caddy_data:/data', 'caddy_config:/config' ]
+    depends_on: [ app ]
+volumes:
+  downloads:
+  caddy_data:
+  caddy_config:
